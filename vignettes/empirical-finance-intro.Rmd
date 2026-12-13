@@ -1,0 +1,234 @@
+---
+title: "Empirical Finance Introduction with TradingLookup Open Data"
+author: "Alexander Burnett and Sydney Stones"
+date: "2026-12-13"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Empirical Finance Introduction with TradingLookup Open Data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## Overview
+
+The `tradinglookup` package provides zero-authentication access to CC BY 4.0
+open financial datasets published by TradingLookup
+(<https://tradinglookup.com/data/>) for university finance, economics, and
+econometrics courses. Every function returns a standard base R `data.frame`
+with provenance attributes (`canonical_url`, `data_url`, `doi`, and `license`).
+
+This vignette demonstrates two foundational classroom workflows using only base
+R and `tradinglookup`:
+
+1. Cross-sectional analysis of regulator-mandated retail CFD losing-account
+   disclosures under FCA COBS 22.5 (UK) and ESMA rules (EU).
+2. Central bank event-study calendar extraction for Federal Open Market
+   Committee (FOMC) policy announcements.
+
+To keep package builds deterministic and compliant with CRAN offline-check
+policy, this vignette uses a verified CC BY 4.0 TradingLookup snapshot by
+default and queries live endpoints when `TRADINGLOOKUP_LIVE_VIGNETTE=true` is
+set in the environment.
+
+```{r load-package}
+library(tradinglookup)
+```
+
+## Part 1: ESMA and FCA Retail CFD Loss-Rate Analysis
+
+Under FCA COBS 22.5 and ESMA product intervention rules, regulated retail CFD
+providers must disclose the percentage of retail investor accounts that lost
+money over the trailing 12 months.
+
+In interactive coursework sessions, load the live cross-section directly with
+`tl_cfd_losses()` (or the quarterly historical panel since 2018-Q3 with
+`tl_cfd_losses(history = TRUE)`).
+
+```{r load-cfd}
+use_live <- identical(Sys.getenv("TRADINGLOOKUP_LIVE_VIGNETTE"), "true")
+
+cfd <- if (use_live) {
+  tl_cfd_losses(timeout = 10)
+} else {
+  NULL
+}
+
+if (is.null(cfd)) {
+  # Verified TradingLookup CC BY 4.0 snapshot (checked 2026-10-06 / 2026-10-13)
+  # Canonical page: https://tradinglookup.com/brokers/cfd-loss-rates/
+  # Archival Zenodo DOI: 10.5281/zenodo.23735499
+  cfd <- data.frame(
+    broker = c(
+      "Darwinex", "Saxo", "Capital.com", "FXCM Europe", "Skilling",
+      "FXCM UK", "City Index", "CMC Markets", "IG", "IC Markets EU",
+      "Pepperstone", "IG EU", "Pepperstone EU", "Plus500", "OANDA",
+      "Eightcap", "Markets.com", "Libertex"
+    ),
+    slug = c(
+      "darwinex", "saxo", "capital-com", "fxcm-europe", "skilling",
+      "fxcm-uk", "city-index", "cmc-markets", "ig", "ic-markets-eu",
+      "pepperstone", "ig-eu", "pepperstone-eu", "plus500", "oanda",
+      "eightcap", "markets-com", "libertex"
+    ),
+    loss_pct = c(
+      55.0, 61.0, 65.0, 65.0, 65.0,
+      67.0, 68.0, 69.0, 70.0, 73.46,
+      73.6, 74.0, 74.1, 76.0, 76.6,
+      78.0, 81.9, 84.0
+    ),
+    regulator = c(
+      "FCA", "FCA", "FCA", "CySEC", "CySEC",
+      "FCA", "FCA", "FCA", "FCA", "CySEC",
+      "FCA", "BaFin", "CySEC", "FCA", "FCA",
+      "FCA", "CySEC", "CySEC"
+    ),
+    checked = c(
+      "2026-10-13", "2026-10-13", "2026-10-06", "2026-10-06", "2026-10-06",
+      "2026-10-13", "2026-10-06", "2026-10-06", "2026-10-06", "2026-10-06",
+      "2026-10-06", "2026-10-06", "2026-10-06", "2026-10-06", "2026-10-06",
+      "2026-10-06", "2026-10-13", "2026-10-13"
+    ),
+    stringsAsFactors = FALSE
+  )
+  attr(cfd, "canonical_url") <- "https://tradinglookup.com/brokers/cfd-loss-rates/"
+  attr(cfd, "doi") <- "10.5281/zenodo.23735499"
+  attr(cfd, "license") <- "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  attr(cfd, "risk_warning") <- paste0(
+    "CFDs are complex instruments and come with a high risk of losing money ",
+    "rapidly due to leverage."
+  )
+}
+
+cat("Mandatory risk warning:\n", attr(cfd, "risk_warning"), "\n\n")
+cat("Brokers in sample:", nrow(cfd), "\n")
+```
+
+### Cross-Sectional Distribution and Regulatory Split
+
+We compute standard descriptive statistics and compare UK FCA-regulated
+entities against EU-regulated entities (CySEC and BaFin) using Welch's
+two-sample t-test.
+
+```{r cfd-stats}
+rates <- cfd$loss_pct
+qs <- stats::quantile(rates, probs = c(0.25, 0.50, 0.75), names = FALSE)
+
+summary_tbl <- data.frame(
+  metric = c("Count", "Mean (%)", "Median (%)", "SD (pp)", "IQR (pp)", "Min (%)", "Max (%)"),
+  value = c(
+    length(rates),
+    round(mean(rates), 2),
+    round(stats::median(rates), 2),
+    round(stats::sd(rates), 2),
+    round(qs[3] - qs[1], 2),
+    round(min(rates), 2),
+    round(max(rates), 2)
+  ),
+  stringsAsFactors = FALSE
+)
+print(summary_tbl, row.names = FALSE)
+
+cfd$jurisdiction <- ifelse(
+  cfd$regulator == "FCA",
+  "UK (FCA)",
+  ifelse(cfd$regulator %in% c("CySEC", "BaFin"), "EU (ESMA)", "Other")
+)
+
+by_jur <- stats::aggregate(
+  loss_pct ~ jurisdiction,
+  data = cfd[cfd$jurisdiction != "Other", ],
+  FUN = function(x) c(n = length(x), mean = round(mean(x), 2), median = round(stats::median(x), 2))
+)
+print(by_jur)
+
+uk_rates <- cfd$loss_pct[cfd$jurisdiction == "UK (FCA)"]
+eu_rates <- cfd$loss_pct[cfd$jurisdiction == "EU (ESMA)"]
+if (length(uk_rates) >= 2L && length(eu_rates) >= 2L) {
+  print(stats::t.test(eu_rates, uk_rates, var.equal = FALSE))
+}
+```
+
+## Part 2: FOMC Calendar Lookup for Event Studies
+
+Scheduled central bank announcements are a primary input for high-frequency
+volatility and asset-pricing event studies. Use `tl_macro_calendar()` to filter
+the verified official release calendar by event slug, currency, impact level,
+or date window.
+
+```{r load-fomc}
+fomc <- if (use_live) {
+  tl_macro_calendar(event = "fomc", currency = "USD", timeout = 10)
+} else {
+  NULL
+}
+
+if (is.null(fomc)) {
+  # Verified TradingLookup CC BY 4.0 FOMC schedule (checked 2026-12-08)
+  # Canonical page: https://tradinglookup.com/economic-calendar/
+  # Archival Zenodo DOI: 10.5281/zenodo.24827771
+  fomc <- data.frame(
+    event_id = c(
+      "fomc-2026-10-28", "fomc-2026-12-09", "fomc-2027-01-27",
+      "fomc-2027-03-17", "fomc-2027-04-28", "fomc-2027-06-09",
+      "fomc-2027-07-28", "fomc-2027-09-15", "fomc-2027-10-27"
+    ),
+    date = c(
+      "2026-10-28", "2026-12-09", "2027-01-27",
+      "2027-03-17", "2027-04-28", "2027-06-09",
+      "2027-07-28", "2027-09-15", "2027-10-27"
+    ),
+    datetime_utc = c(
+      "2026-10-28T18:00Z", "2026-12-09T19:00Z", "2027-01-27T19:00Z",
+      "2027-03-17T18:00Z", "2027-04-28T18:00Z", "2027-06-09T18:00Z",
+      "2027-07-28T18:00Z", "2027-09-15T18:00Z", "2027-10-27T18:00Z"
+    ),
+    event_slug = rep("fomc", 9L),
+    event_name = rep("FOMC interest rate decision", 9L),
+    currency = rep("USD", 9L),
+    impact = rep("high", 9L),
+    stringsAsFactors = FALSE
+  )
+  attr(fomc, "canonical_url") <- "https://tradinglookup.com/economic-calendar/"
+  attr(fomc, "doi") <- "10.5281/zenodo.24827771"
+}
+
+fomc$release_date <- as.Date(fomc$date)
+fomc$days_since_prev <- c(NA_integer_, as.integer(diff(fomc$release_date)))
+fomc$utc_time <- substr(fomc$datetime_utc, 12, 16)
+
+print(
+  fomc[, c("date", "utc_time", "event_name", "days_since_prev")],
+  row.names = FALSE
+)
+```
+
+Notice how the UTC announcement hour shifts between `18:00` (US Eastern
+Daylight Time) and `19:00` (US Eastern Standard Time), while spacing between
+scheduled meetings remains roughly 42 to 49 calendar days.
+
+## Discovering Additional Datasets and Academic Citations
+
+Use `tl_list_datasets()` to inspect the complete CC BY 4.0 catalog, including
+weekly CFTC Commitments of Traders positioning (`tl_cot_positioning()`), global
+exchange hours (`tl_exchange_hours()`), and proprietary trading firm fee
+ledgers (`tl_prop_firms()`).
+
+```r
+catalog <- tl_list_datasets()
+cot <- tl_cot_positioning(series = "latest")
+hours <- tl_exchange_hours(exchange = "nyse")
+plans <- tl_prop_firms(market = "futures", account_size = 50000)
+```
+
+To generate BibTeX and text citations for coursework and working papers, call
+`citation("tradinglookup")` or visit
+<https://tradinglookup.com/academic-citations/>. All datasets are published as
+reference data under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>)
+and do not constitute financial advice.

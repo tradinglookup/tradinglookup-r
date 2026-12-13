@@ -1,0 +1,11 @@
+# Generated for CRAN submission of tradinglookup
+export(tl_cfd_losses)
+export(tl_cot_positioning)
+export(tl_exchange_hours)
+export(tl_list_datasets)
+export(tl_macro_calendar)
+export(tl_prop_firms)
+importFrom(jsonlite,fromJSON)
+importFrom(utils,URLencode)
+importFrom(utils,packageVersion)
+importFrom(utils,read.csv)

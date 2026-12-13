@@ -1,0 +1,34 @@
+year <- sub("-.*", "", meta$Date)
+if (!length(year) || !nzchar(year)) {
+  year <- "2026"
+}
+note <- sprintf("R package version %s", meta$Version)
+
+bibentry(
+  bibtype = "Manual",
+  title = "tradinglookup: Client for TradingLookup Open Financial Datasets",
+  author = c(
+    person("Alexander", "Burnett"),
+    person("Sydney", "Stones")
+  ),
+  year = year,
+  note = note,
+  url = "https://tradinglookup.com/data/",
+  header = "To cite the tradinglookup R package in publications, use:"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "TradingLookup Open Financial Datasets (CC BY 4.0 Scholarly Series)",
+  author = c(
+    person("Alexander", "Burnett"),
+    person("Sydney", "Stones")
+  ),
+  year = "2026",
+  publisher = "TradingLookup / Zenodo",
+  doi = "10.5281/zenodo.23735499",
+  url = "https://tradinglookup.com/academic-citations/",
+  note = "CC BY 4.0 open financial datasets. Canonical catalog: https://tradinglookup.com/data/",
+  header = "To cite the underlying CC BY 4.0 datasets (retail CFD loss rates, market hours, economic calendar, CFTC COT positioning, and prop firm ledgers), use:",
+  footer = "Individual dataset DOIs are listed at https://tradinglookup.com/academic-citations/ and returned by tl_list_datasets()."
+)

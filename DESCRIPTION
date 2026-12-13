@@ -1,0 +1,49 @@
+Package: tradinglookup
+Type: Package
+Title: Client for TradingLookup Open Financial Datasets
+Version: 0.1.0
+Date: 2026-12-13
+Authors@R: c(
+    person(
+      given = "Alexander",
+      family = "Burnett",
+      email = "hello@tradinglookup.com",
+      role = c("aut")
+    ),
+    person(
+      given = "Sydney",
+      family = "Stones",
+      email = "hello@tradinglookup.com",
+      role = c("aut", "cre")
+    ),
+    person(
+      given = "TradingLookup",
+      role = c("cph", "fnd")
+    )
+  )
+Description: Provides zero-authentication access to open, 'CC BY 4.0' financial
+    datasets published by 'TradingLookup' (<https://tradinglookup.com/data/>)
+    for university finance, economics, and econometrics coursework. Retrieves
+    regulator-mandated retail 'CFD' account loss-rate disclosures under 'FCA'
+    and 'ESMA' rules, global exchange market hours, scheduled central bank
+    and macroeconomic calendar releases ('FOMC', 'CPI', 'NFP'), weekly 'CFTC'
+    Commitments of Traders positioning series, proprietary trading firm fee
+    and rule ledgers, and the master open data catalog as base R data frames.
+    Academic provenance and archival records are documented at
+    <https://tradinglookup.com/academic-citations/>.
+License: MIT + file LICENSE
+URL: https://tradinglookup.com/data/, https://tradinglookup.com/academic-citations/
+BugReports: https://github.com/tradinglookup/tradinglookup-r/issues
+Depends:
+    R (>= 4.0.0)
+Imports:
+    jsonlite,
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Encoding: UTF-8
+Language: en-US
+Config/testthat/edition: 3
