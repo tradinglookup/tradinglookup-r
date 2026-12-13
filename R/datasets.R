@@ -412,7 +412,11 @@ tl_macro_calendar <- function(event = NULL,
       currency = vapply(releases, function(r) .tl_chr(r[["currency"]]), character(1L)),
       impact = vapply(releases, function(r) .tl_chr(r[["impact"]]), character(1L)),
       period = vapply(releases, function(r) .tl_chr(r[["period"]]), character(1L)),
-      official_source_url = vapply(releases, function(r) .tl_chr(r[["official_source_url"]]), character(1L)),
+      official_source_url = vapply(
+        releases,
+        function(r) .tl_chr(r[["official_source_url"]]),
+        character(1L)
+      ),
       page_url = vapply(releases, function(r) .tl_chr(r[["page_url"]]), character(1L)),
       checked = vapply(releases, function(r) .tl_chr(r[["checked"]]), character(1L)),
       stringsAsFactors = FALSE
@@ -631,12 +635,28 @@ tl_cot_positioning <- function(series = c("latest", "history", "observations"),
     readings = vapply(markets, function(m) .tl_int(m[["gauge"]][["readings"]]), integer(1L)),
     cftc_leg = vapply(markets, function(m) .tl_chr(first_cftc_leg(m)[["leg"]]), character(1L)),
     cftc_as_of = vapply(markets, function(m) .tl_chr(first_cftc_leg(m)[["as_of"]]), character(1L)),
-    cftc_released = vapply(markets, function(m) .tl_chr(first_cftc_leg(m)[["released"]]), character(1L)),
+    cftc_released = vapply(
+      markets,
+      function(m) .tl_chr(first_cftc_leg(m)[["released"]]),
+      character(1L)
+    ),
     nonrep_long = vapply(markets, function(m) .tl_num(first_cftc_leg(m)[["long"]]), numeric(1L)),
     nonrep_short = vapply(markets, function(m) .tl_num(first_cftc_leg(m)[["short"]]), numeric(1L)),
-    long_share_pct = vapply(markets, function(m) .tl_num(first_cftc_leg(m)[["long_share_pct"]]), numeric(1L)),
-    percentile_156w = vapply(markets, function(m) .tl_num(first_cftc_leg(m)[["percentile"]]), numeric(1L)),
-    flow_percentile_156w = vapply(markets, function(m) .tl_num(first_cftc_leg(m)[["flow_percentile"]]), numeric(1L)),
+    long_share_pct = vapply(
+      markets,
+      function(m) .tl_num(first_cftc_leg(m)[["long_share_pct"]]),
+      numeric(1L)
+    ),
+    percentile_156w = vapply(
+      markets,
+      function(m) .tl_num(first_cftc_leg(m)[["percentile"]]),
+      numeric(1L)
+    ),
+    flow_percentile_156w = vapply(
+      markets,
+      function(m) .tl_num(first_cftc_leg(m)[["flow_percentile"]]),
+      numeric(1L)
+    ),
     backtested = vapply(markets, function(m) .tl_lgl(m[["backtested"]]), logical(1L)),
     stringsAsFactors = FALSE
   )
@@ -927,7 +947,11 @@ tl_list_datasets <- function(keyword = NULL,
     id = vapply(datasets, function(d) .tl_chr(d[["id"]]), character(1L)),
     name = vapply(datasets, function(d) .tl_chr(d[["name"]]), character(1L)),
     description = vapply(datasets, function(d) .tl_chr(d[["description"]]), character(1L)),
-    canonical_url = vapply(datasets, function(d) .tl_chr(d[["page"]], default = canonical), character(1L)),
+    canonical_url = vapply(
+      datasets,
+      function(d) .tl_chr(d[["page"]], default = canonical),
+      character(1L)
+    ),
     doi = vapply(datasets, function(d) .tl_chr(d[["doi"]]), character(1L)),
     doi_url = vapply(datasets, function(d) .tl_chr(d[["doi_url"]]), character(1L)),
     version = vapply(datasets, function(d) .tl_chr(d[["version"]]), character(1L)),
@@ -937,9 +961,17 @@ tl_list_datasets <- function(keyword = NULL,
       if (is.list(files)) as.integer(length(files)) else 0L
     }, integer(1L)),
     primary_file_url = vapply(datasets, function(d) .tl_chr(first_file(d)[["url"]]), character(1L)),
-    primary_format = vapply(datasets, function(d) .tl_chr(first_file(d)[["format"]]), character(1L)),
+    primary_format = vapply(
+      datasets,
+      function(d) .tl_chr(first_file(d)[["format"]]),
+      character(1L)
+    ),
     keywords = vapply(datasets, kw_string, character(1L)),
-    license = vapply(datasets, function(d) .tl_chr(d[["licence"]], default = .TL_CC_BY_LICENSE), character(1L)),
+    license = vapply(
+      datasets,
+      function(d) .tl_chr(d[["licence"]], default = .TL_CC_BY_LICENSE),
+      character(1L)
+    ),
     stringsAsFactors = FALSE
   )
 

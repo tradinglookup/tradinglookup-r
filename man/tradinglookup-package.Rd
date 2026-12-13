@@ -2,11 +2,12 @@
 \name{tradinglookup-package}
 \alias{tradinglookup}
 \alias{tradinglookup-package}
-\title{tradinglookup: Client for TradingLookup Open Financial Datasets}
+\title{tradinglookup: Client for Open Financial and Market Microstructure Datasets}
 \description{
-Provides zero-authentication access to open, CC BY 4.0 financial datasets
-published by TradingLookup (\url{https://tradinglookup.com/data/}) for
-university finance, economics, and econometrics coursework.
+Provides zero-authentication access to open, CC BY 4.0 financial and market
+microstructure datasets published by TradingLookup
+(\url{https://tradinglookup.com/data/}) for empirical finance, economics,
+econometrics, and regulatory research.
 }
 \details{
 All exported functions return standard base R \code{data.frame} objects with
@@ -29,6 +30,18 @@ Exported functions:
   \item \code{\link{tl_prop_firms}}: Proprietary trading firm evaluation
     plans, activation fees, true cost to funded, drawdown rules, and profit
     splits.
+  \item \code{\link{tl_onchain_payouts}}: Verified on-chain proprietary
+    trading firm payout tracker summaries and daily payout series.
+  \item \code{\link{tl_prediction_calibration}}: Prediction-market
+    macroeconomic calibration panel, Brier scores, decile summaries,
+    fee-adjusted spreads, and US state regulatory ledgers.
+  \item \code{\link{tl_positioning_panel}}: Weekly joined CFTC institutional
+    positioning z-scores and retail Crowd Gauge divergence panel.
+  \item \code{\link{tl_execution_drag}}: Cross-venue retail execution drag
+    benchmark in basis points per 100,000 USD notional.
+  \item \code{\link{tl_regulatory_warnings}}: Standardized global financial
+    regulatory warning and unlicensed-entity enforcement panel (FCA, CFTC,
+    ASIC).
   \item \code{\link{tl_list_datasets}}: Master index of TradingLookup open
     datasets with canonical URLs, Zenodo DOIs, and download endpoints.
 }
@@ -54,6 +67,11 @@ Sydney Stones \email{hello@tradinglookup.com} (Maintainer)
 \code{\link{tl_macro_calendar}},
 \code{\link{tl_cot_positioning}},
 \code{\link{tl_prop_firms}},
+\code{\link{tl_onchain_payouts}},
+\code{\link{tl_prediction_calibration}},
+\code{\link{tl_positioning_panel}},
+\code{\link{tl_execution_drag}},
+\code{\link{tl_regulatory_warnings}},
 \code{\link{tl_list_datasets}}
 }
 \keyword{package}

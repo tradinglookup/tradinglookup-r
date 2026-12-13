@@ -6,7 +6,7 @@ note <- sprintf("R package version %s", meta$Version)
 
 bibentry(
   bibtype = "Manual",
-  title = "tradinglookup: Client for TradingLookup Open Financial Datasets",
+  title = "tradinglookup: Client for Open Financial and Market Microstructure Datasets",
   author = c(
     person("Alexander", "Burnett"),
     person("Sydney", "Stones")
@@ -24,11 +24,22 @@ bibentry(
     person("Alexander", "Burnett"),
     person("Sydney", "Stones")
   ),
-  year = "2026",
+  year = year,
   publisher = "TradingLookup / Zenodo",
   doi = "10.5281/zenodo.23735499",
   url = "https://tradinglookup.com/academic-citations/",
-  note = "CC BY 4.0 open financial datasets. Canonical catalog: https://tradinglookup.com/data/",
-  header = "To cite the underlying CC BY 4.0 datasets (retail CFD loss rates, market hours, economic calendar, CFTC COT positioning, and prop firm ledgers), use:",
-  footer = "Individual dataset DOIs are listed at https://tradinglookup.com/academic-citations/ and returned by tl_list_datasets()."
+  note = paste0(
+    "CC BY 4.0 open financial datasets. ",
+    "Canonical catalog: https://tradinglookup.com/data/"
+  ),
+  header = paste0(
+    "To cite the underlying CC BY 4.0 datasets (CFD losses, market hours, ",
+    "macro calendar, CFTC COT, prop ledgers, on-chain payouts, prediction ",
+    "calibration, execution drag, and regulatory warnings), use:"
+  ),
+  footer = paste0(
+    "Individual dataset DOIs are listed at ",
+    "https://tradinglookup.com/academic-citations/ and returned by ",
+    "tl_list_datasets()."
+  )
 )

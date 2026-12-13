@@ -2,7 +2,16 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^README\.Rmd$
+^README\.html$
+^cran-comments\.md$
 ^r-universe$
-^r-universe/
+^r-universe/.*$
 ^\.github$
+^\.github/.*$
 ^\.gitignore$
+^\.DS_Store$
+^\.Rhistory$
+^\.RData$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
