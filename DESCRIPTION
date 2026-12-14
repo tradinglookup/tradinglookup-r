@@ -2,7 +2,7 @@ Package: tradinglookup
 Type: Package
 Title: Client for Open Financial and Market Microstructure Datasets
 Version: 0.1.0
-Date: 2026-12-13
+Date: 2026-12-14
 Authors@R: c(
     person(
       given = "Alexander",

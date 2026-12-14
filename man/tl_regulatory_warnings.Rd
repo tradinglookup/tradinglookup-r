@@ -54,7 +54,8 @@ List, and ASIC Moneysmart Investor Alert List) published by TradingLookup
 }
 \references{
 Burnett, A., and Stones, S. (2026). TradingLookup Global Financial Regulatory
-Enforcement Panel (CC BY 4.0). \url{https://tradinglookup.com/data/} and
+Enforcement Panel (CC BY 4.0). Zenodo DOI: \doi{10.5281/zenodo.25169887}.
+\url{https://tradinglookup.com/data/} and
 \url{https://tradinglookup.com/academic-citations/}.
 }
 \seealso{

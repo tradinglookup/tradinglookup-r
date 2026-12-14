@@ -43,7 +43,7 @@ or \code{NULL} invisibly if the remote resource is unavailable.
 \description{
 Downloads verified on-chain proprietary trading firm payout tracker summaries
 and daily payout series published by TradingLookup
-(\url{https://tradinglookup.com/prop-firms/payout-tracker/}).
+(\url{https://tradinglookup.com/prop-firms/payout-proof/}).
 }
 \references{
 Burnett, A., and Stones, S. (2026). TradingLookup On-Chain Payout Tracker
