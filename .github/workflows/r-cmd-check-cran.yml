@@ -112,7 +112,7 @@ jobs:
       - name: Run live smoke check on Zenodo and TradingLookup endpoints
         shell: Rscript {0}
         run: |
-          R CMD INSTALL tradinglookup_*.tar.gz
+          install.packages(Sys.glob("tradinglookup_*.tar.gz")[1], repos = NULL, type = "source")
           library(tradinglookup)
           brier <- tl_prediction_calibration(table = "brier")
           stopifnot(is.data.frame(brier), nrow(brier) > 0L, identical(attr(brier, "doi"), "10.5281/zenodo.25169870"))
