@@ -41,7 +41,8 @@ regulated futures (\url{https://tradinglookup.com/data/}).
 }
 \references{
 Burnett, A., and Stones, S. (2026). TradingLookup Cross-Venue Retail Execution
-Drag Benchmark (CC BY 4.0). \url{https://tradinglookup.com/data/} and
+Drag Benchmark (CC BY 4.0). Zenodo DOI: \doi{10.5281/zenodo.25169885}.
+\url{https://tradinglookup.com/data/} and
 \url{https://tradinglookup.com/academic-citations/}.
 }
 \seealso{

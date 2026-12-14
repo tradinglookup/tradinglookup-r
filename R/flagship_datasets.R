@@ -2,7 +2,7 @@
 #'
 #' Downloads verified on-chain payout tracker summaries and daily payout
 #' series published by TradingLookup
-#' (<https://tradinglookup.com/prop-firms/payout-tracker/>).
+#' (<https://tradinglookup.com/prop-firms/payout-proof/>).
 #'
 #' @param firm Optional character string to filter rows by firm slug or firm
 #'   name (case-insensitive substring match).
@@ -55,7 +55,7 @@ tl_onchain_payouts <- function(firm = NULL,
   } else {
     "/data/payout-tracker.csv"
   }
-  canonical <- "https://tradinglookup.com/prop-firms/payout-tracker/"
+  canonical <- "https://tradinglookup.com/prop-firms/payout-proof/"
   url <- .tl_build_url(path, base_url = base_url)
   df <- .tl_fetch_csv(url, timeout = timeout)
   if (is.null(df)) {
@@ -129,7 +129,8 @@ tl_onchain_payouts <- function(firm = NULL,
 #'
 #' @references
 #' Burnett, A., and Stones, S. (2026). TradingLookup Prediction Market
-#' Macro-Calibration Panel (CC BY 4.0). <https://tradinglookup.com/data/> and
+#' Macro-Calibration Panel (CC BY 4.0). Zenodo DOI:
+#' \doi{10.5281/zenodo.25169870}. <https://tradinglookup.com/data/> and
 #' <https://tradinglookup.com/academic-citations/>.
 #'
 #' @examples
@@ -163,8 +164,33 @@ tl_prediction_calibration <- function(venue = NULL,
     spreads = "/data/research/prediction-market-calibration/fee-adjusted-spreads.csv",
     regulatory = "/data/prediction-markets.csv"
   )
+  zenodo_map <- c(
+    panel = paste0(
+      "https://zenodo.org/records/25169870/files/",
+      "macro_contracts_panel.csv?download=1"
+    ),
+    brier = paste0(
+      "https://zenodo.org/records/25169870/files/",
+      "brier_scores_summary.csv?download=1"
+    ),
+    calibration = paste0(
+      "https://zenodo.org/records/25169870/files/",
+      "calibration_buckets.csv?download=1"
+    ),
+    spreads = paste0(
+      "https://zenodo.org/records/25169870/files/",
+      "cross_venue_spreads.csv?download=1"
+    )
+  )
   canonical <- "https://tradinglookup.com/data/"
-  url <- .tl_build_url(path_map[[table]], base_url = base_url)
+  doi <- "10.5281/zenodo.25169870"
+  has_custom_base <- !is.null(base_url) ||
+    !is.null(getOption("tradinglookup.base_url"))
+  url <- if (!has_custom_base && table %in% names(zenodo_map)) {
+    zenodo_map[[table]]
+  } else {
+    .tl_build_url(path_map[[table]], base_url = base_url)
+  }
   df <- .tl_fetch_csv(url, timeout = timeout)
   if (is.null(df)) {
     return(invisible(NULL))
@@ -173,7 +199,8 @@ tl_prediction_calibration <- function(venue = NULL,
   num_cols <- c(
     "forecast_prob", "realized_outcome", "brier_score", "mean_forecast",
     "realized_frequency", "calibration_error", "fee_bps", "spread_bps",
-    "fee_adjusted_spread_bps", "horizon_days"
+    "fee_adjusted_spread_bps", "horizon_days", "prob_t7d", "prob_t24h",
+    "prob_t1h", "brier_t7d", "brier_t24h", "brier_t1h", "brier_skill_score"
   )
   int_cols <- c("contract_count", "n_contracts", "count")
   for (col in intersect(num_cols, names(df))) {
@@ -203,7 +230,8 @@ tl_prediction_calibration <- function(venue = NULL,
   .tl_attach_meta(
     df,
     canonical_url = canonical,
-    data_url = url
+    data_url = url,
+    doi = doi
   )
 }
 
@@ -234,7 +262,8 @@ tl_prediction_calibration <- function(venue = NULL,
 #'
 #' @references
 #' Burnett, A., and Stones, S. (2026). TradingLookup Retail-vs-Institutional
-#' Positioning Panel (CC BY 4.0). <https://tradinglookup.com/data/> and
+#' Positioning Panel (CC BY 4.0). Zenodo DOI: \doi{10.5281/zenodo.25169883}.
+#' <https://tradinglookup.com/data/> and
 #' <https://tradinglookup.com/academic-citations/>.
 #'
 #' @examples
@@ -263,33 +292,55 @@ tl_positioning_panel <- function(market = NULL,
     "/data/research/positioning-panel/retail-vs-institutional-panel.csv"
   }
   canonical <- "https://tradinglookup.com/data/crowd-gauge/cot-report/"
-  url <- .tl_build_url(path, base_url = base_url)
+  doi <- "10.5281/zenodo.25169883"
+  has_custom_base <- !is.null(base_url) ||
+    !is.null(getOption("tradinglookup.base_url"))
+  zenodo_url <- paste0(
+    "https://zenodo.org/records/25169883/files/",
+    "retail-vs-institutional-positioning-panel.csv?download=1"
+  )
+  url <- if (!has_custom_base) {
+    zenodo_url
+  } else {
+    .tl_build_url(path, base_url = base_url)
+  }
   df <- .tl_fetch_csv(url, timeout = timeout)
   if (is.null(df)) {
     return(invisible(NULL))
   }
 
   num_cols <- c(
-    "inst_net_zscore", "retail_long_share_pct", "retail_imbalance",
-    "divergence_score", "crowd_gauge_0_100", "open_interest"
+    "inst_net_zscore", "inst_net_zscore_52w", "inst_net_zscore_156w",
+    "retail_long_share_pct", "retail_imbalance", "divergence_score",
+    "divergence_zscore_52w", "divergence_zscore_156w",
+    "crowd_gauge_0_100", "open_interest"
   )
   for (col in intersect(num_cols, names(df))) {
     df[[col]] <- suppressWarnings(as.numeric(df[[col]]))
   }
 
   if (nrow(df) > 0L) {
+    date_col <- if ("as_of_date" %in% names(df)) "as_of_date" else "date"
+    if (series == "divergence" && !has_custom_base &&
+        "market_slug" %in% names(df) && date_col %in% names(df)) {
+      ord <- order(df$market_slug, df[[date_col]], decreasing = TRUE)
+      df <- df[ord, , drop = FALSE]
+      df <- df[!duplicated(df$market_slug), , drop = FALSE]
+    }
     if (!is.null(market)) {
       df <- df[
         .tl_match_any(
           df,
-          c("market", "market_slug", "contract_code", "asset_class"),
+          c(
+            "market", "market_slug", "market_name",
+            "contract_code", "cftc_contract_code", "asset_class"
+          ),
           market
         ),
         ,
         drop = FALSE
       ]
     }
-    date_col <- if ("as_of_date" %in% names(df)) "as_of_date" else "date"
     if (!is.null(from) && date_col %in% names(df)) {
       d_vec <- ifelse(is.na(df[[date_col]]), "", as.character(df[[date_col]]))
       df <- df[nzchar(d_vec) & d_vec >= from, , drop = FALSE]
@@ -303,7 +354,8 @@ tl_positioning_panel <- function(market = NULL,
   .tl_attach_meta(
     df,
     canonical_url = canonical,
-    data_url = url
+    data_url = url,
+    doi = doi
   )
 }
 
@@ -333,7 +385,8 @@ tl_positioning_panel <- function(market = NULL,
 #'
 #' @references
 #' Burnett, A., and Stones, S. (2026). TradingLookup Cross-Venue Retail
-#' Execution Drag Benchmark (CC BY 4.0). <https://tradinglookup.com/data/> and
+#' Execution Drag Benchmark (CC BY 4.0). Zenodo DOI:
+#' \doi{10.5281/zenodo.25169885}. <https://tradinglookup.com/data/> and
 #' <https://tradinglookup.com/academic-citations/>.
 #'
 #' @examples
@@ -355,10 +408,21 @@ tl_execution_drag <- function(instrument = NULL,
   venue <- .tl_validate_string_arg(venue, "venue")
 
   canonical <- "https://tradinglookup.com/data/"
-  url <- .tl_build_url(
-    "/data/research/execution-drag/cross-venue-execution-drag-bps.csv",
-    base_url = base_url
+  doi <- "10.5281/zenodo.25169885"
+  has_custom_base <- !is.null(base_url) ||
+    !is.null(getOption("tradinglookup.base_url"))
+  zenodo_url <- paste0(
+    "https://zenodo.org/records/25169885/files/",
+    "cross-venue-retail-execution-drag-benchmark.csv?download=1"
   )
+  url <- if (!has_custom_base) {
+    zenodo_url
+  } else {
+    .tl_build_url(
+      "/data/research/execution-drag/cross-venue-execution-drag-bps.csv",
+      base_url = base_url
+    )
+  }
   df <- .tl_fetch_csv(url, timeout = timeout)
   if (is.null(df)) {
     return(invisible(NULL))
@@ -366,7 +430,9 @@ tl_execution_drag <- function(instrument = NULL,
 
   num_cols <- c(
     "notional_usd", "spread_bps", "commission_bps", "funding_or_swap_bps",
-    "all_in_cost_bps", "all_in_cost_usd_per_100k"
+    "all_in_cost_bps", "all_in_cost_usd_per_100k",
+    "all_in_measurable_drag_bps_per_100k",
+    "all_in_measurable_drag_usd_per_100k"
   )
   for (col in intersect(num_cols, names(df))) {
     df[[col]] <- suppressWarnings(as.numeric(df[[col]]))
@@ -375,14 +441,22 @@ tl_execution_drag <- function(instrument = NULL,
   if (nrow(df) > 0L) {
     if (!is.null(instrument)) {
       df <- df[
-        .tl_match_any(df, c("instrument", "symbol", "asset"), instrument),
+        .tl_match_any(
+          df,
+          c("instrument", "instrument_code", "instrument_label", "symbol", "asset"),
+          instrument
+        ),
         ,
         drop = FALSE
       ]
     }
     if (!is.null(venue_type)) {
       df <- df[
-        .tl_match_any(df, c("venue_type", "segment", "category"), venue_type),
+        .tl_match_any(
+          df,
+          c("venue_type", "venue_class", "segment", "category"),
+          venue_type
+        ),
         ,
         drop = FALSE
       ]
@@ -399,7 +473,8 @@ tl_execution_drag <- function(instrument = NULL,
   .tl_attach_meta(
     df,
     canonical_url = canonical,
-    data_url = url
+    data_url = url,
+    doi = doi
   )
 }
 
@@ -437,8 +512,8 @@ tl_execution_drag <- function(instrument = NULL,
 #'
 #' @references
 #' Burnett, A., and Stones, S. (2026). TradingLookup Global Financial
-#' Regulatory Enforcement Panel (CC BY 4.0).
-#' <https://tradinglookup.com/data/> and
+#' Regulatory Enforcement Panel (CC BY 4.0). Zenodo DOI:
+#' \doi{10.5281/zenodo.25169887}. <https://tradinglookup.com/data/> and
 #' <https://tradinglookup.com/academic-citations/>.
 #'
 #' @examples
@@ -466,10 +541,21 @@ tl_regulatory_warnings <- function(regulator = NULL,
   to <- .tl_validate_date_arg(to, "to")
 
   canonical <- "https://tradinglookup.com/data/"
-  url <- .tl_build_url(
-    "/data/research/regulatory-enforcement/global-regulatory-warnings.csv",
-    base_url = base_url
+  doi <- "10.5281/zenodo.25169887"
+  has_custom_base <- !is.null(base_url) ||
+    !is.null(getOption("tradinglookup.base_url"))
+  zenodo_url <- paste0(
+    "https://zenodo.org/records/25169887/files/",
+    "global-regulatory-enforcement.csv?download=1"
   )
+  url <- if (!has_custom_base) {
+    zenodo_url
+  } else {
+    .tl_build_url(
+      "/data/research/regulatory-enforcement/global-regulatory-warnings.csv",
+      base_url = base_url
+    )
+  }
   df <- .tl_fetch_csv(url, timeout = timeout)
   if (is.null(df)) {
     return(invisible(NULL))
@@ -513,6 +599,7 @@ tl_regulatory_warnings <- function(regulator = NULL,
   .tl_attach_meta(
     df,
     canonical_url = canonical,
-    data_url = url
+    data_url = url,
+    doi = doi
   )
 }

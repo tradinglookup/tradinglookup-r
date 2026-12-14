@@ -83,19 +83,19 @@ flagship_router <- function(url) {
   if (grepl("/data/payout-tracker\\.csv", url)) {
     return(fixture_payout_summary_csv)
   }
-  if (grepl("brier-scores\\.csv", url)) {
+  if (grepl("brier[-_]scores", url)) {
     return(fixture_pred_brier_csv)
   }
-  if (grepl("macro-calibration-panel\\.csv", url)) {
+  if (grepl("macro[-_](calibration[-_]panel|contracts[-_]panel)\\.csv", url)) {
     return(fixture_pred_panel_csv)
   }
-  if (grepl("retail-vs-institutional-panel\\.csv", url)) {
+  if (grepl("retail-vs-institutional-(positioning-)?panel\\.csv", url)) {
     return(fixture_positioning_csv)
   }
-  if (grepl("cross-venue-execution-drag-bps\\.csv", url)) {
+  if (grepl("cross-venue-(retail-)?execution-drag", url)) {
     return(fixture_execution_drag_csv)
   }
-  if (grepl("global-regulatory-warnings\\.csv", url)) {
+  if (grepl("global-regulatory-(warnings|enforcement)\\.csv", url)) {
     return(fixture_reg_warnings_csv)
   }
   stop("Unexpected URL in flagship mock router: ", url)
@@ -108,7 +108,7 @@ test_that("tl_onchain_payouts parses summary and daily CSV with filters", {
     expect_equal(nrow(s_df), 1L)
     expect_equal(s_df$payouts, 332L)
     expect_equal(s_df$paid_usd, 467452.16)
-    expect_match(attr(s_df, "canonical_url"), "payout-tracker")
+    expect_match(attr(s_df, "canonical_url"), "payout-proof")
 
     d_df <- tl_onchain_payouts(series = "daily", from = "2026-12-12")
     expect_equal(nrow(d_df), 1L)

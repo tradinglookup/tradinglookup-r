@@ -1,13 +1,3 @@
-# Ready-to-drop GitHub Actions workflow for the PUBLIC R mirror repository
-# (https://github.com/tradinglookup/tradinglookup-r).
-# Copy this file to .github/workflows/r-cmd-check-cran.yml in the root of
-# tradinglookup/tradinglookup-r.
-#
-# Free-tier compliance note:
-# - tradinglookup/tradinglookup-r is a public GitHub repository, where standard
-#   GitHub-hosted Ubuntu, macOS, and Windows runners are 100% free.
-# - The package sits at the repository root (working-directory: ".").
-
 name: R-CMD-check-CRAN
 
 on:
@@ -72,3 +62,83 @@ jobs:
           args: 'c("--no-manual", "--as-cran")'
           error-on: '"note"'
           upload-snapshots: false
+
+  build-cran-tarball:
+    name: Build CRAN tarball, urlchecker, spelling, and remote incoming check
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      _R_CHECK_FORCE_SUGGESTS_: true
+      _R_CHECK_CRAN_INCOMING_: true
+      _R_CHECK_CRAN_INCOMING_REMOTE_: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          http-user-agent: release
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: "."
+          extra-packages: any::rcmdcheck, any::urlchecker, any::spelling
+          needs: check
+
+      - name: Run urlchecker::url_check()
+        shell: Rscript {0}
+        run: |
+          res <- urlchecker::url_check(".")
+          print(res)
+          if (nrow(res) > 0L) stop("urlchecker reported URL problems")
+
+      - name: Run spelling::spell_check_package()
+        shell: Rscript {0}
+        run: |
+          res <- spelling::spell_check_package(".")
+          print(res)
+
+      - name: Build clean CRAN source tarball and verify contents
+        run: |
+          R CMD build .
+          ls -la tradinglookup_*.tar.gz
+          tar -tzf tradinglookup_*.tar.gz
+          if tar -tzf tradinglookup_*.tar.gz | grep -E '(cran-comments\.md|LICENSE\.md|/\.github/|/r-universe/|\.Rproj)'; then
+            echo "ERROR: Forbidden non-CRAN file found in tarball"
+            exit 1
+          fi
+
+      - name: Run live smoke check on Zenodo and TradingLookup endpoints
+        shell: Rscript {0}
+        run: |
+          R CMD INSTALL tradinglookup_*.tar.gz
+          library(tradinglookup)
+          brier <- tl_prediction_calibration(table = "brier")
+          stopifnot(is.data.frame(brier), nrow(brier) > 0L, identical(attr(brier, "doi"), "10.5281/zenodo.25169870"))
+          drag <- tl_execution_drag(instrument = "EURUSD")
+          stopifnot(is.data.frame(drag), nrow(drag) > 0L, identical(attr(drag, "doi"), "10.5281/zenodo.25169885"))
+          warn <- tl_regulatory_warnings(regulator = "CFTC")
+          stopifnot(is.data.frame(warn), nrow(warn) > 0L, identical(attr(warn, "doi"), "10.5281/zenodo.25169887"))
+          payouts <- tl_onchain_payouts(series = "summary")
+          stopifnot(is.data.frame(payouts), nrow(payouts) > 0L, identical(attr(payouts, "canonical_url"), "https://tradinglookup.com/prop-firms/payout-proof/"))
+          cat("All live smoke checks passed!\n")
+
+      - name: Run R CMD check --as-cran with remote incoming checks
+        shell: Rscript {0}
+        run: |
+          tb <- Sys.glob("tradinglookup_*.tar.gz")[1]
+          res <- rcmdcheck::rcmdcheck(tb, args = c("--no-manual", "--as-cran"))
+          cat("\n=== ERRORS ===\n"); print(res$errors)
+          cat("\n=== WARNINGS ===\n"); print(res$warnings)
+          cat("\n=== NOTES ===\n"); print(res$notes)
+          if (length(res$errors) > 0L || length(res$warnings) > 0L) {
+            stop("CRAN remote incoming check had errors or warnings")
+          }
+
+      - name: Upload clean CRAN tarball artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cran-tarball
+          path: tradinglookup_*.tar.gz
+          retention-days: 14
