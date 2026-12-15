@@ -70,11 +70,22 @@ warnings_df <- tl_regulatory_warnings(regulator = "FCA")
 | `tl_regulatory_warnings()` | Global financial regulatory warning panel (FCA, CFTC, ASIC) |
 | `tl_list_datasets()` | Master CC BY 4.0 dataset catalog and Zenodo DOIs |
 
-## Canonical Links
+## Canonical Study & Research Hubs
 
-- Open Data Hub: <https://tradinglookup.com/data/>
-- Academic Citations: <https://tradinglookup.com/academic-citations/>
-- Read-Only MCP Endpoint: <https://tradinglookup.com/mcp>
+| Study / Hub | Canonical URL | Scope |
+| --- | --- | --- |
+| Pass Probability Study | <https://tradinglookup.com/prop-firms/pass-probability-study/> | 44.4M-path Monte Carlo pass and first-payout cost benchmarks |
+| Retail CFD Loss Rates | <https://tradinglookup.com/brokers/cfd-loss-rates/> | UK FCA and EU ESMA retail CFD account loss-rate disclosures (2018-2026) |
+| State of Retail CFD Losses | <https://tradinglookup.com/data/state-of-retail-cfd-losses/> | Longitudinal analysis of retail CFD loss persistence |
+| Prop Firm Fine Print Index | <https://tradinglookup.com/prop-firms/fine-print-index/> | Mechanical 16-term disclosure score and contract-clause audit |
+| Prop Firm Payout Proof & Rules | <https://tradinglookup.com/prop-firms/payout-proof/> | [Payout proof](https://tradinglookup.com/prop-firms/payout-proof/), [payout rules](https://tradinglookup.com/prop-firms/payout-rules/), and [disclosed pass/payout rates](https://tradinglookup.com/prop-firms/pass-and-payout-rates/) |
+| Prop Firm Closures & Changes | <https://tradinglookup.com/prop-firms/closures-register/> | [Closures register](https://tradinglookup.com/prop-firms/closures-register/) and [rule/fee changelog](https://tradinglookup.com/prop-firms/changes/) |
+| State of Prop Firms & Price Index | <https://tradinglookup.com/data/state-of-prop-firms/> | [State of Prop Firms](https://tradinglookup.com/data/state-of-prop-firms/) and [Price Index (2026-12)](https://tradinglookup.com/data/prop-firm-price-index/2026-12/) |
+| US Futures, Forex & Crypto Prop Firms | <https://tradinglookup.com/prop-firms/us-futures/> | [US Futures](https://tradinglookup.com/prop-firms/us-futures/), [Forex](https://tradinglookup.com/prop-firms/forex/), and [Crypto](https://tradinglookup.com/prop-firms/crypto/) prop firm ledgers |
+| UK FCA Crypto License Tracker | <https://tradinglookup.com/crypto-exchanges/uk-licence-tracker/> | FCA cryptoasset register status, [availability](https://tradinglookup.com/crypto-exchanges/availability/), [spot fees](https://tradinglookup.com/crypto-exchanges/fees/), and [perps](https://tradinglookup.com/crypto-exchanges/perps/) |
+| Economic Calendar & Market Hours | <https://tradinglookup.com/economic-calendar/> | [Macro calendar](https://tradinglookup.com/economic-calendar/), [global market hours](https://tradinglookup.com/market-hours/), and [exchange holidays](https://tradinglookup.com/market-hours/holidays/) |
+| Interactive Calculators & Journals | <https://tradinglookup.com/prop-firms/tools/true-cost-calculator/> | [True Cost](https://tradinglookup.com/prop-firms/tools/true-cost-calculator/), [Drawdown](https://tradinglookup.com/prop-firms/tools/drawdown-calculator/), [Consistency Rule](https://tradinglookup.com/prop-firms/tools/consistency-rule-calculator/), [Fee Curve](https://tradinglookup.com/trading-tools/fee-curve-calculator/), and [Trading Journals](https://tradinglookup.com/trading-tools/trading-journals/) |
+| Open Data Hub & MCP Endpoint | <https://tradinglookup.com/data/> | CC BY 4.0 catalog and read-only MCP endpoint (<https://tradinglookup.com/mcp>) |
 
 ## Mandatory Retail CFD Risk Warning (FCA COBS 22.5)
 
